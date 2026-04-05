@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎂 生日快乐 曾 ！Interactive Celebration</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<header>
+  <h1 class="title">Happy Birthday Potato King!</h1>
+  <p class="subtitle">✨ 点击蛋糕上色，吹灭蜡烛，一起庆祝这特别的一天 ✨</p>
+</header>
+
+<main>
+  <!-- Cake Section -->
+  <section class="section" id="cake-section">
+    <div class="section-header">
+      <h2 class="section-title">🎂 生日蛋糕</h2>
+      <div class="music-player">
+        <button class="play-btn" id="playBtn" onclick="toggleMusic()">▶</button>
+        <div class="bars" id="musicBars"></div>
+        <div class="song-info">生日快乐歌 🎵</div>
+      </div>
+    </div>
+
+    <div class="cake-layout">
+      <!-- Cake Display -->
+      <div class="cake-display">
+        <div class="cake-svg-wrapper">
+          <svg class="cake-svg" id="cakeSvg" viewBox="0 -50 300 360">
+            <defs>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="2" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            
+            <!-- Plate -->
+            <ellipse id="plate" class="cake-part" cx="150" cy="280" rx="115" ry="16" fill="#c0c0c0" onclick="selectPart('plate', this)"/>
+            <ellipse id="plateInner" class="cake-part" cx="150" cy="280" rx="100" ry="10" fill="#e8e8e8" onclick="selectPart('plateInner', this)"/>
+            
+            <!-- Cake Base Layer -->
+            <path id="cakeBase" class="cake-part" d="M60 200 Q60 270 150 270 Q240 270 240 200 L240 170 L60 170 Z" fill="#ffb7b2" onclick="selectPart('cakeBase', this)"/>
+            
+            <!-- Cake Middle Layer -->
+            <path id="cakeMiddle" class="cake-part" d="M75 170 Q75 215 150 215 Q225 215 225 170 L225 135 L75 135 Z" fill="#ffdac1" onclick="selectPart('cakeMiddle', this)"/>
+            
+            <!-- Cake Top Layer -->
+            <path id="cakeTop" class="cake-part" d="M95 135 Q95 160 150 160 Q205 160 205 135 L205 105 L95 105 Z" fill="#fce4ec" onclick="selectPart('cakeTop', this)"/>
+            
+            <!-- Cake Top Surface -->
+            <ellipse id="cakeSurface" class="cake-part" cx="150" cy="105" rx="55" ry="22" fill="#f8bbd0" onclick="selectPart('cakeSurface', this)"/>
+            
+            <!-- Frosting Drips -->
+            <path id="frosting" class="cake-part" d="M60 170 Q72 205 85 170 Q100 215 115 170 Q130 200 145 170 Q160 210 175 170 Q190 195 205 170 Q220 205 235 170" fill="#e2f0cb" stroke="none" onclick="selectPart('frosting', this)"/>
+            
+            <!-- Sprinkles -->
+            <g id="sprinkles" class="cake-part" onclick="selectPart('sprinkles', this)">
+              <rect x="100" y="185" width="14" height="5" rx="2.5" fill="#ff007f" transform="rotate(30 107 187)"/>
+              <rect x="145" y="190" width="14" height="5" rx="2.5" fill="#00b4d8" transform="rotate(-20 152 192)"/>
+              <rect x="185" y="182" width="14" height="5" rx="2.5" fill="#ffd700" transform="rotate(45 192 184)"/>
+              <rect x="120" y="200" width="14" height="5" rx="2.5" fill="#7b2cbf" transform="rotate(15 127 202)"/>
+              <rect x="165" y="205" width="14" height="5" rx="2.5" fill="#ff4500" transform="rotate(-40 172 207)"/>
+              <rect x="90" y="195" width="14" height="5" rx="2.5" fill="#00ff7f" transform="rotate(60 97 197)"/>
+              <rect x="205" y="192" width="14" height="5" rx="2.5" fill="#ff69b4" transform="rotate(-15 212 194)"/>
+              <rect x="150" y="215" width="14" height="5" rx="2.5" fill="#ff007f" transform="rotate(25 157 217)"/>
+              <rect x="110" y="220" width="14" height="5" rx="2.5" fill="#4169e1" transform="rotate(-35 117 222)"/>
+              <rect x="190" y="210" width="14" height="5" rx="2.5" fill="#ffd700" transform="rotate(55 197 212)"/>
+            </g>
+            
+            <!-- Candle 1 (Left) -->
+            <rect id="candle1" class="cake-part" x="95" y="55" width="18" height="55" rx="6" fill="#80deea" onclick="selectPart('candle1', this)"/>
+            <line x1="104" y1="55" x2="104" y2="110" stroke="#4dd0e1" stroke-width="2.5"/>
+            
+            <!-- Candle 2 (Right) -->
+            <rect id="candle2" class="cake-part" x="187" y="50" width="18" height="60" rx="6" fill="#f48fb1" onclick="selectPart('candle2', this)"/>
+            <line x1="196" y1="50" x2="196" y2="110" stroke="#f06292" stroke-width="2.5"/>
+            
+            <!-- Candle 3 (Center) -->
+            <rect id="candle3" class="cake-part" x="141" y="20" width="18" height="85" rx="6" fill="#b39ddb" onclick="selectPart('candle3', this)"/>
+            <line x1="150" y1="20" x2="150" y2="105" stroke="#9575cd" stroke-width="2.5"/>
+
+            <!-- Flames -->
+            <g class="flames" id="flames">
+              <path class="candle-flame" d="M104 55 Q94 35 104 20 Q114 35 104 55 Z" />
+              <path class="candle-flame" d="M196 50 Q186 30 196 15 Q206 30 196 50 Z" />
+              <path class="candle-flame" d="M150 20 Q138 -5 150 -20 Q162 -5 150 20 Z" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="wish-text" id="wishText">✨ 愿你所有的愿望都能实现！✨</div>
+
+        <div class="cake-actions">
+          <button class="btn btn-primary" onclick="blowCandles()">🌬️ 吹灭蜡烛</button>
+          <button class="btn btn-secondary" onclick="lightCandles()">🔥 重新点亮</button>
+          <button class="btn btn-secondary" onclick="resetColors()">🎨 重置颜色</button>
+        </div>
+      </div>
+
+      <!-- Color Panel -->
+      <div class="color-panel">
+        <div class="color-panel-title">🎨 蛋糕调色板</div>
+        
+        <div class="selected-part-display">
+          <div class="selected-part-preview" id="selectedPartPreview" style="background:#ffb7b2"></div>
+          <div class="selected-part-name" id="selectedPartName">点击蛋糕选择部位</div>
+        </div>
+
+        <div class="custom-color-row">
+          <input type="color" class="custom-color-input" id="customColorPicker" value="#ffb7b2" onchange="applyCustomColor(this.value)">
+          <input type="text" class="hex-input" id="hexInput" value="#ffb7b2" placeholder="#HEX" onchange="applyCustomColor(this.value)" onkeypress="if(event.key==='Enter')applyCustomColor(this.value)">
+        </div>
+
+        <div class="palette-section">
+          <div class="palette-label">🍓 粉色系</div>
+          <div class="color-palette" id="pinkPalette"></div>
+        </div>
+
+        <div class="palette-section">
+          <div class="palette-label">🫐 蓝紫色系</div>
+          <div class="color-palette" id="bluePalette"></div>
+        </div>
+
+        <div class="palette-section">
+          <div class="palette-label">🌿 绿色系</div>
+          <div class="color-palette" id="greenPalette"></div>
+        </div>
+
+        <div class="palette-section">
+          <div class="palette-label">🌈 缤纷系</div>
+          <div class="color-palette" id="rainbowPalette"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gifts Section -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">🎁 惊喜盲盒</h2>
+      <span style="font-size:0.85rem; color:var(--text-muted)">点击打开</span>
+    </div>
+    <div class="gifts-grid" id="giftsGrid"></div>
+  </section>
+
+  <!-- Wish Board -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">💌 祝福留言板</h2>
+    </div>
+    <div class="wish-board" id="wishBoard"></div>
+    <div class="wish-input-area">
+      <input type="text" class="wish-input" id="wishInput" placeholder="写下你的祝福..." maxlength="30">
+      <button class="btn btn-primary" onclick="addWish()">发送祝福 🚀</button>
+    </div>
+  </section>
+</main>
+
+<footer style="text-align:center;padding:20px;color:var(--text-muted);font-size:0.8rem;z-index:10">
+  Made with ❤️ for the Best Birthday Ever!
+</footer>
+
+<script src="script.js" defer></script>
+</body>
+</html>
